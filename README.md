@@ -1,59 +1,185 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Monitoring WFH Komdigi Banjarmasin
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi berbasis web untuk memantau pelaksanaan Work From Home (WFH), efisiensi pegawai, serta penghematan sumber daya di lingkungan Balai Pelatihan SDM Komunikasi dan Digital Banjarmasin.
 
-## About Laravel
+## Tentang Project
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Monitoring WFH Komdigi Banjarmasin** merupakan sistem informasi yang dikembangkan untuk membantu proses pemantauan dan evaluasi pelaksanaan kebijakan Work From Home (WFH).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Aplikasi ini menyediakan pencatatan pelaksanaan WFH, pengelolaan data pegawai, proses pengajuan dan verifikasi WFH, serta penyajian informasi terkait efisiensi penggunaan sumber daya.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Melalui sistem ini, data pelaksanaan WFH dapat disajikan secara terstruktur sehingga memudahkan pihak terkait dalam melakukan pemantauan dan evaluasi.
 
-## Learning Laravel
+## Fitur Utama
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **Dashboard Monitoring:** Menampilkan ringkasan informasi pelaksanaan WFH.
+- **Manajemen Pegawai:** Mengelola data pegawai yang terdaftar dalam sistem.
+- **Pengajuan WFH:** Memfasilitasi pegawai dalam mengajukan pelaksanaan WFH.
+- **Verifikasi WFH:** Memfasilitasi admin dalam memeriksa dan memverifikasi pengajuan WFH.
+- **Pelaksanaan WFH:** Mendukung pencatatan dan konfirmasi pelaksanaan WFH.
+- **Monitoring Efisiensi:** Menampilkan estimasi penghematan BBM, penggunaan kendaraan, air, dan pengurangan emisi.
+- **Dashboard Kepala Balai:** Menyediakan informasi monitoring untuk mendukung evaluasi pelaksanaan WFH.
+- **Manajemen Pengguna:** Mengelola akun dan hak akses pengguna berdasarkan peran.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Hak Akses Pengguna
 
-## Laravel Sponsors
+Aplikasi memiliki beberapa jenis pengguna dengan hak akses yang berbeda:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Pengguna | Hak Akses |
+|---|---|
+| Admin | Mengelola data pegawai, pengguna, kendaraan, pengajuan WFH, dan verifikasi. |
+| Pegawai | Mengakses dashboard, mengajukan WFH, mencatat pelaksanaan, dan melihat informasi efisiensi. |
+| Kepala Balai | Melihat dashboard monitoring dan informasi pelaksanaan WFH untuk keperluan pemantauan dan evaluasi. |
 
-### Premium Partners
+## Teknologi yang Digunakan
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Teknologi | Kegunaan |
+|---|---|
+| PHP | Bahasa pemrograman backend |
+| Laravel | Framework pengembangan aplikasi |
+| Blade | Template engine untuk antarmuka |
+| Tailwind CSS | Styling dan desain antarmuka |
+| JavaScript | Mendukung interaksi pada halaman web |
+| SQLite | Database untuk pengembangan |
+| Composer | Manajemen dependensi PHP |
+| NPM | Manajemen dependensi frontend |
+| Vite | Build tool untuk aset frontend |
 
-## Contributing
+## Struktur Project
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```text
+monitoring-wfh-komdigi-banjarmasin/
+├── app/
+│   ├── Console/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   └── Middleware/
+│   ├── Models/
+│   ├── Providers/
+│   └── Services/
+├── bootstrap/
+├── config/
+├── database/
+│   ├── factories/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+├── resources/
+│   ├── css/
+│   ├── js/
+│   └── views/
+├── routes/
+├── storage/
+├── tests/
+├── .env.example
+├── artisan
+├── composer.json
+├── package.json
+└── README.md
+```
 
-## Code of Conduct
+## Persyaratan Sistem
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Sebelum menjalankan aplikasi, pastikan perangkat telah memiliki:
 
-## Security Vulnerabilities
+- PHP sesuai dengan persyaratan versi Laravel pada `composer.json`.
+- Composer.
+- Node.js dan NPM.
+- Database SQLite.
+- Git (opsional, untuk pengelolaan source code).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Instalasi dan Menjalankan Project
 
-## License
+Ikuti langkah-langkah berikut untuk menjalankan aplikasi di lingkungan lokal.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/Alifcdg/monitoring-wfh-komdigi-banjarmasin.git
+```
+
+### 2. Masuk ke Direktori Project
+
+```bash
+cd monitoring-wfh-komdigi-banjarmasin
+```
+
+### 3. Install Dependensi Backend
+
+```bash
+composer install
+```
+
+### 4. Install Dependensi Frontend
+
+```bash
+npm install
+```
+
+### 5. Konfigurasi Environment
+
+Salin file `.env.example` menjadi `.env`.
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### 6. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 7. Siapkan Database
+
+Pastikan konfigurasi database pada file `.env` sudah sesuai. Untuk pengembangan menggunakan SQLite, buat file database terlebih dahulu jika belum tersedia.
+
+```powershell
+New-Item database/database.sqlite -ItemType File
+```
+
+Kemudian jalankan migration dan seeder:
+
+```bash
+php artisan migrate --seed
+```
+
+### 8. Jalankan Aplikasi
+
+Jalankan server Laravel:
+
+```bash
+php artisan serve
+```
+
+Pada terminal lain, jalankan frontend:
+
+```bash
+npm run dev
+```
+
+Aplikasi dapat diakses melalui:
+
+```text
+http://127.0.0.1:8000
+```
+
+## Tim Pengembang
+
+Project ini dikembangkan secara berkelompok sebagai bagian dari kegiatan magang di Balai Pelatihan SDM Komunikasi dan Digital Banjarmasin.
+
+| No. | Nama | NIM | Tanggung Jawab |
+|---|---|---|---|
+| 1 | [Alif Naufal]     | [C030324065] | Backend & Database |
+| 2 | [M. Rifki Taruna] | [C030324128] | Frontend & UI/UX |
+
+## Instansi Magang
+
+**Balai Pelatihan SDM Komunikasi dan Digital Banjarmasin**  
+Kementerian Komunikasi dan Digital Republik Indonesia.
+
+## Lisensi
+
+Project ini dikembangkan untuk keperluan kegiatan magang dan pembelajaran di lingkungan Politeknik Negeri Banjarmasin.
