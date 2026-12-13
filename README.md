@@ -172,8 +172,8 @@ Project ini dikembangkan secara berkelompok sebagai bagian dari kegiatan magang 
 
 | No. | Nama | NIM | Tanggung Jawab |
 |---|---|---|---|
-| 1 | [Alif Naufal]     | [C030324065] | Backend & Database |
-| 2 | [M. Rifki Taruna] | [C030324128] | Frontend & UI/UX |
+| 1 | Alif Naufal       | C030324065 | Backend & Database |
+| 2 | [M. Rifki Taruna] | C030324128 | Frontend & UI/UX |
 
 ## Instansi Magang
 
