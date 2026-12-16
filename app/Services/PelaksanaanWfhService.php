@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\PelaksanaanWfh;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class PelaksanaanWfhService
 {
@@ -22,12 +23,14 @@ class PelaksanaanWfhService
     public function konfirmasi(
         int $id,
         $pegawai,
-        $user
+        $user,
+        string $statusPelaksanaan
     ): PelaksanaanWfh {
         return DB::transaction(function () use (
             $id,
             $pegawai,
-            $user
+            $user,
+            $statusPelaksanaan
         ) {
             $data = PelaksanaanWfh::where(
                 'id_pelaksanaan',
@@ -38,9 +41,8 @@ class PelaksanaanWfhService
                 ->first();
 
             if (!$data) {
-                throw ValidationException::withMessages([
-                    'pelaksanaan' => 'Data pelaksanaan WFH tidak ditemukan.',
-                ]);
+                throw (new ModelNotFoundException())
+                    ->setModel(PelaksanaanWfh::class, [$id]);
             }
 
             if ($data->status_pelaksanaan !== 'Terjadwal') {
@@ -199,7 +201,7 @@ class PelaksanaanWfhService
             // Simpan status Terlaksana, waktu konfirmasi,
             // pengguna yang mengonfirmasi, dan snapshot.
             $data->update(array_merge([
-                'status_pelaksanaan' => 'Terlaksana',
+                'status_pelaksanaan' => $statusPelaksanaan,
                 'tanggal_konfirmasi' => now(),
                 'dikonfirmasi_oleh' => $user->id_user,
             ], $snapshot));

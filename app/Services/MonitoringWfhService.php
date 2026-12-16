@@ -65,6 +65,7 @@ class MonitoringWfhService
         $jumlahDataListrikTidakLengkap = 0;
 
         $jumlahBiayaTidakLengkap = 0;
+        $jumlahDataTidakLengkap = 0;
 
         foreach ($dataTerlaksana as $pelaksanaan) {
             $bbm = $pelaksanaan->estimasi_bbm_liter;
@@ -75,6 +76,8 @@ class MonitoringWfhService
             $hargaBbm = $pelaksanaan->harga_bbm_per_liter;
             $tarifAir = $pelaksanaan->tarif_air_per_m3;
             $tarifListrik = $pelaksanaan->tarif_listrik_per_kwh;
+
+            $dataTidakLengkap = false;
 
             // Penghematan BBM.
             if ($bbm !== null && (float) $bbm >= 0) {
@@ -89,6 +92,7 @@ class MonitoringWfhService
             } else {
                 $jumlahDataBbmTidakLengkap++;
                 $jumlahBiayaTidakLengkap++;
+                $dataTidakLengkap = true;
             }
 
             // Pengurangan emisi.
@@ -104,6 +108,7 @@ class MonitoringWfhService
                 $jumlahEmisiValid++;
             } else {
                 $jumlahDataEmisiTidakLengkap++;
+                $dataTidakLengkap = true;
             }
 
             // Penghematan air.
@@ -140,6 +145,10 @@ class MonitoringWfhService
                 $jumlahDataListrikTidakLengkap++;
                 $jumlahBiayaTidakLengkap++;
             }
+
+            if ($dataTidakLengkap) {
+                $jumlahDataTidakLengkap++;
+            }
         }
 
         // Total biaya hanya tersedia jika seluruh komponen biaya lengkap.
@@ -161,18 +170,18 @@ class MonitoringWfhService
             'total_penghematan_bbm_liter' =>
                 $jumlahBbmValid > 0
                     ? round($totalBbmHemat, 3)
-                    : null,
+                    : ($totalHariWfh > 0 ? 0 : null),
 
             'total_pengurangan_emisi_kg' =>
                 $jumlahEmisiValid > 0
                     ? round($totalEmisiBerkurang, 3)
-                    : null,
+                    : ($totalHariWfh > 0 ? 0 : null),
 
             'total_penghematan_air_liter' =>
                 $jumlahAirValid > 0
                     ? round($totalAirHemat, 2)
                     : null,
-
+    
             'total_penghematan_listrik_kwh' =>
                 $jumlahListrikValid > 0
                     ? round($totalListrikHemat, 2)
@@ -203,6 +212,9 @@ class MonitoringWfhService
             'jumlah_data_listrik_tidak_lengkap' =>
                 $jumlahDataListrikTidakLengkap,
 
+            'jumlah_data_tidak_lengkap' =>
+                $jumlahDataTidakLengkap,
+
             'jumlah_biaya_tidak_lengkap' =>
                 $jumlahBiayaTidakLengkap,
         ];
@@ -214,144 +226,141 @@ class MonitoringWfhService
      * Mingguan: dikelompokkan per tanggal.
      * Bulanan: dikelompokkan per minggu dalam bulan.
      */
+    public function hitungTrenEfisiensi(
+        Collection $dataWfh,
+        string $periode = 'harian'
+    ): array {
+        $dataTerlaksana = $dataWfh->where(
+            'status_pelaksanaan',
+            'Terlaksana'
+        );
 
-public function hitungTrenEfisiensi(
-    Collection $dataWfh,
-    string $periode = 'harian'
-): array {
-    $dataTerlaksana = $dataWfh->where(
-        'status_pelaksanaan',
-        'Terlaksana'
-    );
+        return $dataTerlaksana
+            ->groupBy(function ($item) use ($periode) {
+                $tanggal = $item->tanggal_wfh;
 
-    return $dataTerlaksana
-        ->groupBy(function ($item) use ($periode) {
-            $tanggal = $item->tanggal_wfh;
+                if ($periode === 'mingguan') {
+                    return 'Minggu ke-' . (int) ceil($tanggal->day / 7);
+                }
 
-            // Tren mingguan: kelompokkan berdasarkan minggu dalam bulan.
-            if ($periode === 'mingguan') {
-                return 'Minggu ke-' . (int) ceil($tanggal->day / 7);
-            }
+                return $tanggal->format('Y-m-d');
+            })
+            ->map(function ($items, $label) {
+                $bbm = 0;
+                $emisi = 0;
+                $air = 0;
+                $listrik = 0;
 
-            // Tren harian: kelompokkan berdasarkan tanggal.
-            return $tanggal->format('Y-m-d');
-        })
-        ->map(function ($items, $label) {
-            $bbm = 0;
-            $emisi = 0;
-            $air = 0;
-            $listrik = 0;
+                $biayaBbm = 0;
+                $biayaAir = 0;
+                $biayaListrik = 0;
 
-            $biayaBbm = 0;
-            $biayaAir = 0;
-            $biayaListrik = 0;
+                $jumlahBbmValid = 0;
+                $jumlahEmisiValid = 0;
+                $jumlahAirValid = 0;
+                $jumlahListrikValid = 0;
 
-            $jumlahBbmValid = 0;
-            $jumlahEmisiValid = 0;
-            $jumlahAirValid = 0;
-            $jumlahListrikValid = 0;
+                $jumlahBiayaTidakLengkap = 0;
 
-            $jumlahBiayaTidakLengkap = 0;
+                foreach ($items as $item) {
+                    $nilaiBbm = $item->estimasi_bbm_liter;
+                    $faktorEmisi = $item->faktor_emisi_kg_per_liter;
 
-            foreach ($items as $item) {
-                $nilaiBbm = $item->estimasi_bbm_liter;
-                $faktorEmisi = $item->faktor_emisi_kg_per_liter;
+                    $nilaiAir = $item->estimasi_air_liter;
+                    $nilaiListrik = $item->estimasi_listrik_kwh;
 
-                $nilaiAir = $item->estimasi_air_liter;
-                $nilaiListrik = $item->estimasi_listrik_kwh;
+                    $hargaBbm = $item->harga_bbm_per_liter;
+                    $tarifAir = $item->tarif_air_per_m3;
+                    $tarifListrik = $item->tarif_listrik_per_kwh;
 
-                $hargaBbm = $item->harga_bbm_per_liter;
-                $tarifAir = $item->tarif_air_per_m3;
-                $tarifListrik = $item->tarif_listrik_per_kwh;
+                    // BBM.
+                    if ($nilaiBbm !== null && (float) $nilaiBbm >= 0) {
+                        $bbm += (float) $nilaiBbm;
+                        $jumlahBbmValid++;
 
-                // BBM.
-                if ($nilaiBbm !== null && (float) $nilaiBbm >= 0) {
-                    $bbm += (float) $nilaiBbm;
-                    $jumlahBbmValid++;
-
-                    if ($hargaBbm !== null && (float) $hargaBbm >= 0) {
-                        $biayaBbm += (float) $nilaiBbm * (float) $hargaBbm;
+                        if ($hargaBbm !== null && (float) $hargaBbm >= 0) {
+                            $biayaBbm += (float) $nilaiBbm * (float) $hargaBbm;
+                        } else {
+                            $jumlahBiayaTidakLengkap++;
+                        }
                     } else {
                         $jumlahBiayaTidakLengkap++;
                     }
-                } else {
-                    $jumlahBiayaTidakLengkap++;
-                }
 
-                // Emisi.
-                if (
-                    $nilaiBbm !== null &&
-                    $faktorEmisi !== null &&
-                    (float) $nilaiBbm >= 0 &&
-                    (float) $faktorEmisi > 0
-                ) {
-                    $emisi += (float) $nilaiBbm * (float) $faktorEmisi;
-                    $jumlahEmisiValid++;
-                }
+                    // Emisi.
+                    if (
+                        $nilaiBbm !== null &&
+                        $faktorEmisi !== null &&
+                        (float) $nilaiBbm >= 0 &&
+                        (float) $faktorEmisi > 0
+                    ) {
+                        $emisi += (float) $nilaiBbm * (float) $faktorEmisi;
+                        $jumlahEmisiValid++;
+                    }
 
-                // Air.
-                if ($nilaiAir !== null && (float) $nilaiAir >= 0) {
-                    $air += (float) $nilaiAir;
-                    $jumlahAirValid++;
+                    // Air.
+                    if ($nilaiAir !== null && (float) $nilaiAir >= 0) {
+                        $air += (float) $nilaiAir;
+                        $jumlahAirValid++;
 
-                    if ($tarifAir !== null && (float) $tarifAir >= 0) {
-                        $biayaAir += ((float) $nilaiAir / 1000) * (float) $tarifAir;
+                        if ($tarifAir !== null && (float) $tarifAir >= 0) {
+                            $biayaAir += ((float) $nilaiAir / 1000) * (float) $tarifAir;
+                        } else {
+                            $jumlahBiayaTidakLengkap++;
+                        }
                     } else {
                         $jumlahBiayaTidakLengkap++;
                     }
-                } else {
-                    $jumlahBiayaTidakLengkap++;
-                }
 
-                // Listrik.
-                if ($nilaiListrik !== null && (float) $nilaiListrik >= 0) {
-                    $listrik += (float) $nilaiListrik;
-                    $jumlahListrikValid++;
+                    // Listrik.
+                    if ($nilaiListrik !== null && (float) $nilaiListrik >= 0) {
+                        $listrik += (float) $nilaiListrik;
+                        $jumlahListrikValid++;
 
-                    if ($tarifListrik !== null && (float) $tarifListrik >= 0) {
-                        $biayaListrik += (float) $nilaiListrik * (float) $tarifListrik;
+                        if ($tarifListrik !== null && (float) $tarifListrik >= 0) {
+                            $biayaListrik += (float) $nilaiListrik * (float) $tarifListrik;
+                        } else {
+                            $jumlahBiayaTidakLengkap++;
+                        }
                     } else {
                         $jumlahBiayaTidakLengkap++;
                     }
-                } else {
-                    $jumlahBiayaTidakLengkap++;
                 }
-            }
 
-            $biayaLengkap = $jumlahBiayaTidakLengkap === 0;
+                $biayaLengkap = $jumlahBiayaTidakLengkap === 0;
 
-            return [
-                'label' => $label,
-                'jumlah_hari_wfh' => $items->count(),
+                return [
+                    'label' => $label,
+                    'jumlah_hari_wfh' => $items->count(),
 
-                'bbm_liter' => $jumlahBbmValid > 0
-                    ? round($bbm, 3)
-                    : null,
+                    'bbm_liter' => $jumlahBbmValid > 0
+                        ? round($bbm, 3)
+                        : null,
 
-                'emisi_kg' => $jumlahEmisiValid > 0
-                    ? round($emisi, 3)
-                    : null,
+                    'emisi_kg' => $jumlahEmisiValid > 0
+                        ? round($emisi, 3)
+                        : null,
 
-                'air_liter' => $jumlahAirValid > 0
-                    ? round($air, 2)
-                    : null,
+                    'air_liter' => $jumlahAirValid > 0
+                        ? round($air, 2)
+                        : null,
 
-                'listrik_kwh' => $jumlahListrikValid > 0
-                    ? round($listrik, 2)
-                    : null,
+                    'listrik_kwh' => $jumlahListrikValid > 0
+                        ? round($listrik, 2)
+                        : null,
 
-                'biaya_rupiah' => $biayaLengkap
-                    ? round($biayaBbm + $biayaAir + $biayaListrik, 2)
-                    : null,
+                    'biaya_rupiah' => $biayaLengkap
+                        ? round($biayaBbm + $biayaAir + $biayaListrik, 2)
+                        : null,
 
-                'jumlah_bbm_valid' => $jumlahBbmValid,
-                'jumlah_emisi_valid' => $jumlahEmisiValid,
-                'jumlah_air_valid' => $jumlahAirValid,
-                'jumlah_listrik_valid' => $jumlahListrikValid,
-                'jumlah_biaya_tidak_lengkap' => $jumlahBiayaTidakLengkap,
-            ];
-        })
-        ->values()
-        ->all();
-}
+                    'jumlah_bbm_valid' => $jumlahBbmValid,
+                    'jumlah_emisi_valid' => $jumlahEmisiValid,
+                    'jumlah_air_valid' => $jumlahAirValid,
+                    'jumlah_listrik_valid' => $jumlahListrikValid,
+                    'jumlah_biaya_tidak_lengkap' => $jumlahBiayaTidakLengkap,
+                ];
+            })
+            ->values()
+            ->all();
+    }
 }
